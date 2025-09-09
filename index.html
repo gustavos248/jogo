@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jogo de Adivinhar o Número</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-white p-8 rounded-2xl shadow-2xl w-full max-w-lg text-center">
+        <h1 class="text-4xl font-bold mb-4 text-gray-800">Adivinhe o Número</h1>
+        <p class="text-gray-600 mb-6">Eu escolhi um número entre 1 e 100. Tente adivinhá-lo!</p>
+
+        <div class="flex flex-col items-center space-y-4">
+            <input type="number" id="guessInput" class="w-40 text-center text-xl p-3 rounded-lg border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-colors" placeholder="Digite seu palpite">
+            <button id="guessButton" class="bg-blue-600 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-blue-700 transition-colors">
+                Adivinhar
+            </button>
+        </div>
+
+        <div class="mt-6">
+            <p id="message" class="text-xl font-semibold h-8 mb-2"></p>
+            <p id="attempts" class="text-lg text-gray-500">Tentativas: 0</p>
+        </div>
+
+        <div id="restart-container" class="mt-6 hidden">
+            <button id="restartButton" class="bg-green-500 text-white font-bold py-3 px-6 rounded-lg shadow-md hover:bg-green-600 transition-colors">
+                Jogar Novamente
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Variáveis do jogo
+        let secretNumber;
+        let attempts = 0;
+        let lastGuessDistance = null; // Para verificar se a pessoa está mais perto ou mais longe
+        const maxAttempts = 10; // Ajustado para o novo intervalo
+        const messageEl = document.getElementById('message');
+        const attemptsEl = document.getElementById('attempts');
+        const guessInput = document.getElementById('guessInput');
+        const guessButton = document.getElementById('guessButton');
+        const restartButton = document.getElementById('restartButton');
+        const restartContainer = document.getElementById('restart-container');
+
+        // Função para iniciar um novo jogo
+        function startGame() {
+            secretNumber = Math.floor(Math.random() * 100) + 1;
+            attempts = 0;
+            lastGuessDistance = null;
+            messageEl.textContent = "";
+            attemptsEl.textContent = `Tentativas: 0 de ${maxAttempts}`;
+            guessInput.value = '';
+            guessInput.disabled = false;
+            guessButton.disabled = false;
+            restartContainer.classList.add('hidden');
+        }
+
+        // Função para checar o palpite
+        function checkGuess() {
+            const userGuess = parseInt(guessInput.value);
+
+            if (isNaN(userGuess) || userGuess < 1 || userGuess > 100) {
+                messageEl.textContent = "Por favor, digite um número válido entre 1 e 100.";
+                messageEl.style.color = '#dc2626'; // Vermelho
+                return;
+            }
+
+            attempts++;
+            attemptsEl.textContent = `Tentativas: ${attempts} de ${maxAttempts}`;
+
+            const currentDistance = Math.abs(userGuess - secretNumber);
+            let feedback = "";
+            
+            if (userGuess === secretNumber) {
+                feedback = `Parabéns! Você acertou em ${attempts} tentativas! 🎉`;
+                messageEl.style.color = '#10b981'; // Verde
+                endGame();
+            } else if (lastGuessDistance !== null && currentDistance < lastGuessDistance) {
+                feedback = "Mais perto! 🔥";
+                messageEl.style.color = '#10b981'; // Verde
+            } else if (lastGuessDistance !== null && currentDistance > lastGuessDistance) {
+                feedback = "Mais longe! 🥶";
+                messageEl.style.color = '#dc2626'; // Vermelho
+            } else if (userGuess > secretNumber) {
+                feedback = "Muito alto! Tente um número menor.";
+                messageEl.style.color = '#f59e0b'; // Laranja
+            } else {
+                feedback = "Muito baixo! Tente um número maior.";
+                messageEl.style.color = '#f59e0b'; // Laranja
+            }
+
+            messageEl.textContent = feedback;
+            lastGuessDistance = currentDistance;
+
+
+            if (attempts >= maxAttempts && userGuess !== secretNumber) {
+                messageEl.textContent = `Fim de jogo! O número era ${secretNumber}.`;
+                messageEl.style.color = '#dc2626'; // Vermelho
+                endGame();
+            }
+        }
+
+        // Função para terminar o jogo
+        function endGame() {
+            guessInput.disabled = true;
+            guessButton.disabled = true;
+            restartContainer.classList.remove('hidden');
+        }
+
+        // Eventos dos botões
+        guessButton.addEventListener('click', checkGuess);
+        restartButton.addEventListener('click', startGame);
+
+        // Inicia o jogo quando a página carrega
+        window.onload = startGame;
+    </script>
+</body>
+</html>
